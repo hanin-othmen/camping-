@@ -68,7 +68,9 @@ build-sonar:
 # ---------- Security Scan (Trivy) ----------
 security_scan:
   stage: security_scan
-  image: aquasec/trivy:latest
+  image: 
+    name: aquasec/trivy:latest
+    entrypoint: [""]
   script:
     - echo "Scanning Docker image for vulnerabilities..."
     - trivy image --format json -o trivy-report.json --severity HIGH,CRITICAL $IMAGE_TAG
