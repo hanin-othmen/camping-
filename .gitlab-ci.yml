@@ -66,11 +66,12 @@ build-sonar:
 
 
 # ---------- Security Scan (Trivy) ----------
+# ---------- Security Scan (Trivy) ----------
 security_scan:
   stage: security_scan
-  image: docker:24
+  image: docker:24                  # On reste sur docker pour utiliser docker daemon
   services:
-    - docker:24-dind
+    - docker:24-dind                # Docker-in-Docker pour accéder aux images
   variables:
     DOCKER_DRIVER: overlay2
   before_script:
@@ -78,6 +79,7 @@ security_scan:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER $CI_REGISTRY --password-stdin
     - apk add --no-cache curl
     - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh
+    - export PATH=$PATH:$(pwd)/bin  # Ajoute Trivy au PATH
   script:
     - echo "Scanning Docker image for vulnerabilities..."
     - docker pull $IMAGE_TAG || echo "Using local image"
@@ -91,4 +93,3 @@ security_scan:
   only:
     - dev
     - main
-
