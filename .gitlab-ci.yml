@@ -24,10 +24,7 @@ docker_build_push:
     - echo "Pushing Docker image..."
     - docker push $IMAGE_TAG
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'master'
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_COMMIT_BRANCH == 'dev'
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|main|master)$/'
 
 # ---------- Test ----------
 test:
@@ -39,10 +36,7 @@ test:
     - echo "Running tests..."
     - npm test
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'master'
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_COMMIT_BRANCH == 'dev'
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|main|master)$/'
 
 # ---------- Code Quality (SonarQube) ----------
 build-sonar:
@@ -63,11 +57,7 @@ build-sonar:
   - sonar-scanner -Dsonar.host.url="http://sonarqube:9000" -Dsonar.login="$SONAR_TOKEN" -Dsonar.projectKey="camping" -Dsonar.sources=.
   allow_failure: false
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'master'
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_COMMIT_BRANCH == 'dev'
-
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|main|master)$/'
 
 # ---------- Security Scan (Trivy) ----------
 # ---------- Security Scan (Trivy) ----------
@@ -95,7 +85,4 @@ security_scan:
     expire_in: 1 week
   allow_failure: false
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'master'
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_COMMIT_BRANCH == 'dev'
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|main|master)$/'
