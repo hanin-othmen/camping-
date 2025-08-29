@@ -76,10 +76,12 @@ security_scan:
   before_script:
     - echo "Login to GitLab Container Registry"
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER $CI_REGISTRY --password-stdin
+    - apk add --no-cache curl
+    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh
   script:
     - echo "Scanning Docker image for vulnerabilities..."
-    - docker pull $IMAGE_TAG || echo "Using local image if not in registry"
-    - docker run --rm aquasec/trivy:latest image --format json -o trivy-report.json --severity HIGH,CRITICAL $IMAGE_TAG
+    - docker pull $IMAGE_TAG || echo "Using local image"
+    - trivy image --format json -o trivy-report.json --severity HIGH,CRITICAL $IMAGE_TAG
   artifacts:
     paths:
       - trivy-report.json
@@ -89,3 +91,4 @@ security_scan:
   only:
     - dev
     - main
+
